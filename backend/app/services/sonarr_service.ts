@@ -504,10 +504,12 @@ export class SonarrService {
    */
   static async performHealthCheck(): Promise<boolean> {
     try {
+      const enabled = (await Config.get<boolean>('sonarr_enabled')) ?? true
       const sonarrUrl = await Config.get('sonarr_url')
       const sonarrToken = await Config.get('sonarr_token')
 
-      if (!sonarrUrl || !sonarrToken) {
+      // Sonarr disabled or not configured: skip the connection test
+      if (!enabled || !sonarrUrl || !sonarrToken) {
         SonarrService.healthy = false
         SonarrService.lastCheck = new Date()
         return false

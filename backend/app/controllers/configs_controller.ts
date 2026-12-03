@@ -1,6 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import Config from '#models/config'
 import { SonarrService } from '#services/sonarr_service'
+import { RadarrService } from '#services/radarr_service'
 
 export default class ConfigsController {
   /**
@@ -44,10 +45,15 @@ export default class ConfigsController {
     await Config.set(key, value)
     
     // Invalidate health cache if Sonarr config changed
-    if (key === 'sonarr_url' || key === 'sonarr_token') {
+    if (key === 'sonarr_enabled' || key === 'sonarr_url' || key === 'sonarr_token') {
       SonarrService.invalidateHealthCache()
     }
-    
+
+    // Invalidate health cache if Radarr config changed
+    if (key === 'radarr_enabled' || key === 'radarr_url' || key === 'radarr_token') {
+      RadarrService.invalidateHealthCache()
+    }
+
     return response.json({ key, value })
   }
 

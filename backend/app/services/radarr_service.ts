@@ -369,10 +369,12 @@ export class RadarrService {
    */
   static async performHealthCheck(): Promise<boolean> {
     try {
+      const enabled = (await Config.get<boolean>('radarr_enabled')) ?? false
       const radarrUrl = await Config.get('radarr_url')
       const radarrToken = await Config.get('radarr_token')
 
-      if (!radarrUrl || !radarrToken) {
+      // Radarr disabled or not configured: skip the connection test
+      if (!enabled || !radarrUrl || !radarrToken) {
         RadarrService.healthy = false
         RadarrService.lastCheck = new Date()
         return false
